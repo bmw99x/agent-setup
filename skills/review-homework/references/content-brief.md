@@ -1,15 +1,15 @@
 # Content brief for walkthrough agents
 
-Hand this file, plus the area's scope, to each content agent. One agent drafts one or two sittings.
+Hand this file, plus the area's scope, to each content agent. One agent drafts one or two pieces.
 
 The change: `<forge> <project>!<number>`, base `<base_sha>`, head `<head_sha>`. Its diff is `git diff <base> <head>`.
 Repo checkout: `<path>`. Read the docs the change touches first (READMEs, decision records, API contracts).
 
-The readers are senior engineers who will skim. They review one area per sitting. Your job is a walkthrough that makes
+The readers are senior engineers who will skim. They review one area per piece. Your job is a walkthrough that makes
 the area understandable fast, in reading order, pointing at the exact code. Stay read-only: never edit the repo, and
 never run commands that change state.
 
-## Output: one JSON file per sitting at the path you are given
+## Output: one JSON file per piece at the path you are given
 
 ```json
 {
@@ -33,7 +33,7 @@ never run commands that change state.
 ```
 
 - **steps:** 4 to 7, in the order to read the code. A step diagram is optional and belongs only where a picture beats
-  words, two or three per sitting.
+  words, two or three per piece.
 - **checks:** 3 to 6 things worth a close look: risks, invariants, subtle behaviour.
 - **supplementary:** 0 to 4 docs or decision records.
 - **diagrams:** if the area spans containers (a client, an API, a worker, a database, a queue), add `"c4spec"`: a

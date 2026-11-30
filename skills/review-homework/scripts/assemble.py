@@ -7,13 +7,13 @@ config.json (everything about the change comes from the forge; nothing here is t
   "title": "Orders review", "storageKey": "orders-review-412",
   "forge": "gitlab" | "github", "project": "group/project", "number": 412, "web": "https://gitlab.com/group/project",
   "repo": "<local checkout>", "base": "<diff_refs base sha>", "head": "<diff_refs head sha>",
-  "effort": {"1": 4, "2": 3, ...},                     # per sitting, 1-4
+  "effort": {"1": 4, "2": 3, ...},                     # per piece, 1-4
   "home": {"kicker": "...", "heading": "...", "how": [[title, text], ...]},   # intent/before/after/domain from home.json
   "handson": {"title", "effort", "links": [[label, url]], "explorerIntro"},  # tries/intro from handson.json, optional
   "openapi": "<full spec path>", "apiPaths": "<api.json: the paths this change touches>",   # optional
   "api": {"start", "examples", "choices", "groups"},  # see references/data-schema.md
   "preview": {"sha": "<short sha the preview runs>"},
-  "tables": "<tables.json: {name: {what, writes, reads, sitting, cols, indexes, partition}}>", "groups": {...}, "edges": [...],
+  "tables": "<tables.json: {name: {what, writes, reads, piece, cols, indexes, partition}}>", "groups": {...}, "edges": [...],
   "related": [["Billing service guide", "https://..."]]    # sibling guides for the same feature, shown on the home page
 }
 """
@@ -41,7 +41,7 @@ def main() -> None:
     change = f'{c["project"]}!{n}' if forge == "gitlab" else None
     mr = f"{web}/-/merge_requests/{n}" if forge == "gitlab" else f"{web}/pull/{n}"
 
-    sittings = []
+    pieces = []
     for path in sorted(content.glob("s[0-9]*.json"), key=lambda p: int(p.stem[1:])):
         args = [str(SCRIPTS / "anchors.py"), c["repo"], c["base"], c["head"], str(path), "--forge", forge]
         run(*args, *(["--change", change] if change else []))
@@ -61,7 +61,7 @@ def main() -> None:
             if check.get("commit"):
                 check["commit"] = subprocess.run(["git", "-C", c["repo"], "rev-parse", check["commit"]],
                                                  capture_output=True, text=True, check=True).stdout.strip()
-        sittings.append(s)
+        pieces.append(s)
 
     home = json.loads((content / "home.json").read_text())
     data = {"title": c["title"], "storageKey": c["storageKey"], "mr": mr, "mrLabel": f"MR !{n}" if forge == "gitlab" else f"PR #{n}",
@@ -72,8 +72,8 @@ def main() -> None:
             "knownShas": [c.get("preview", {}).get("sha", "")], "preview": c.get("preview", {}),
             "home": {**c["home"], **{k: home[k] for k in ("intent", "before", "after", "domain") if k in home},
                      "related": c.get("related", [])},
-            "glossary": home.get("glossary", []), "sittings": sittings,
-            "checkCount": sum(len(s["checks"]) for s in sittings)}
+            "glossary": home.get("glossary", []), "pieces": pieces,
+            "checkCount": sum(len(s["checks"]) for s in pieces)}
     if home.get("domainMap"):
         spec = home["domainMap"]
         for box in spec["boxes"]:
@@ -85,8 +85,8 @@ def main() -> None:
     if c.get("handson"):
         extra = json.loads((content / "handson.json").read_text()) if (content / "handson.json").exists() else {}
         data["handson"] = {**c["handson"], **extra}
-        hands = len(sittings) + 1
-        sittings.append({"n": hands, "title": c["handson"]["title"], "summary": extra.get("intro", ""), "handson": True,
+        hands = len(pieces) + 1
+        pieces.append({"n": hands, "title": c["handson"]["title"], "summary": extra.get("intro", ""), "handson": True,
                          "effort": c["handson"]["effort"], "checks": [], "steps": [], "tables": [], "supplementary": [],
                          "skip": [], "evidence": [], "c4": None})
     if c.get("openapi"):
@@ -113,13 +113,13 @@ def main() -> None:
         data.update(tables=tables, groups=c["groups"], edges=c.get("edges", []))
 
     known = set(data.get("tables", {}))
-    for s in sittings:  # a table chip links to the tables page, so only tables the guide documents keep one
+    for s in pieces:  # a table chip links to the tables page, so only tables the guide documents keep one
         s["tables"] = [t for t in s["tables"] if t in known]
     (site / "data.json").write_text(json.dumps(data))
     for name in ("guide.css", "guide.js"):
         shutil.copy(SKILL / "assets/site" / name, site / name)
     run(str(SCRIPTS / "build_pages.py"), str(site))
-    print(f"assembled {site}: {len(sittings)} sittings, {data['checkCount']} points")
+    print(f"assembled {site}: {len(pieces)} pieces, {data['checkCount']} points")
 
 
 if __name__ == "__main__":

@@ -1,15 +1,15 @@
 ---
 name: review-homework
-description: Use when asked to turn a merge request or pull request into review homework, a review guide, a reviewer walkthrough or "homework" for teammates — or via /review-homework <MR/PR>. Builds a multi-page site of sittings with walkthroughs, diagrams, evidence charts, a table reference and a hands-on API explorer, each point linked to its line in the forge diff, then link-checks it, Playwright-dogfoods it and publishes it.
+description: Use when asked to turn a merge request or pull request into review homework, a review guide, a reviewer walkthrough or "homework" for teammates — or via /review-homework <MR/PR>. Builds a multi-page site of pieces with walkthroughs, diagrams, evidence charts, a table reference and a hands-on API explorer, each point linked to its line in the forge diff, then link-checks it, Playwright-dogfoods it and publishes it.
 ---
 
 # Review homework
 
 Turn one large change (an MR or PR, optionally with siblings in other repos) into a guide that colleagues review in a
-few sittings. The guide is a set of linked pages, not one page.
+few pieces. The guide is a set of linked pages, not one page.
 
 Pages:
-- **Home:** the intent, before and after, a domain map, a glossary and a map of the sittings.
+- **Home:** the intent, before and after, a domain map, a glossary and a map of the pieces.
 - **One page per area:** a walkthrough in reading order, the area's own diagrams, the evidence behind its decisions,
   and a few points worth a close look, each opening its line in the diff for comment.
 - **Tables:** a reference to the tables, if storage changed.
@@ -25,7 +25,7 @@ look or the wording.
 - **Readers are peers:** no quizzes, no questions to answer, no time estimates (use effort dots), no "homework" wording
   on the pages.
 - **One main action per view.** Each point has one primary link: its line in the diff. The commit is secondary.
-- **Budget:** about 8 hours in total for the whole change, and no sitting heavier than one sitting (effort 4 of 4).
+- **Budget:** about 8 hours in total for the whole change, and no piece above effort 4 of 4.
   Split the change by area, not by file count.
 - **Not ready for human eyes** until links are checked, diagrams parse and the dogfood pass is clean and the
   screenshots look right.
@@ -39,8 +39,8 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
    - GitLab: `glab mr view <n> -F json`, `glab api projects/:id/merge_requests/<n>`.
    - GitHub: `gh pr view <n> --json ...`.
    - Fetch the head locally. Read the repo's README, decision records and API contracts.
-2. **Plan the sittings.** Group the production changes into 5 to 8 areas a reader can hold in one sitting, plus a
-   hands-on sitting if a preview environment exists.
+2. **Plan the pieces.** Group the production changes into 5 to 8 areas a reader can hold in one piece, plus a
+   hands-on piece if a preview environment exists.
    - Give each area an effort of 1 to 4 from its production lines and risk, and keep the total near 8 hours.
    - Tests, generated code, docs and pure moves go under "fine to skip".
    - Find the preview: its public URLs (use the fully qualified hostnames the preview system documents), what it
@@ -64,11 +64,11 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
        definition.
      - Disambiguate words with two meanings.
 5. **Fill the anchors.** Run `python3 scripts/anchors.py <repo> <base> <head> content/s<n>.json --forge gitlab|github`
-   on each sitting file. Anchors must come from the forge's diff_refs.
+   on each piece file. Anchors must come from the forge's diff_refs.
 6. **Assemble the site.** Write a `config.json` (format in the docstring of `scripts/assemble.py`) from what step 1
    read, then run `python3 scripts/assemble.py config.json content site`. It:
    - fills forge-exact anchors (step 5);
-   - draws each sitting's `c4spec` with `visuals-for-understanding`'s `c4_map.py` and the domain map with its
+   - draws each piece's `c4spec` with `visuals-for-understanding`'s `c4_map.py` and the domain map with its
      `domain_map.py`;
    - trims the OpenAPI spec to the change's paths;
    - writes `data.json` ([references/data-schema.md](references/data-schema.md));
@@ -99,8 +99,8 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
      - diagram text under 10px;
      - empty areas;
      - garbled characters.
-   - Then look at the screenshots yourself: the first screen of the home page, one sitting's top, each chart and C4
-     diagram, the tables page, and the nav with a sitting marked read.
+   - Then look at the screenshots yourself: the first screen of the home page, one piece's top, each chart and C4
+     diagram, the tables page, and the nav with a piece marked read.
    - Fix what you see and rerun until clean. Clipped text, labels overflowing boxes, illegible charts and crowded
      diagrams count as failures even when the script passes.
 11. **Publish.**

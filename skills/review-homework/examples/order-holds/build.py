@@ -26,7 +26,7 @@ out = subprocess.run([str(HERE / "make_repo.sh"), str(repo)], capture_output=Tru
 base, head = out[1], out[3]
 PR = "https://github.com/acme/orders/pull/412"
 
-sittings = []
+pieces = []
 for n in (1, 2, 3):
     target = content / f"s{n}.json"
     shutil.copy(HERE / "content" / f"s{n}.json", target)
@@ -40,8 +40,8 @@ for n in (1, 2, 3):
         subprocess.run([sys.executable, "-I", str(C4_MAP), str(content / f"c4-s{n}.json"), str(content / f"c4-s{n}.svg")], check=True)
         s["c4"] = {"caption": spec["caption"], "svg": (content / f"c4-s{n}.svg").read_text()}
     s["effort"] = {1: 3, 2: 2, 3: 2}[n]
-    sittings.append(s)
-sittings.append({"n": 4, "title": "Try it on the preview", "summary": "Hold and release a real order on the preview, and watch it leave and rejoin the pick list.",
+    pieces.append(s)
+pieces.append({"n": 4, "title": "Try it on the preview", "summary": "Hold and release a real order on the preview, and watch it leave and rejoin the pick list.",
                  "effort": 1, "handson": True, "checks": [], "steps": [], "tables": [], "supplementary": [], "skip": [], "evidence": [], "c4": None})
 
 data = {
@@ -51,7 +51,7 @@ data = {
     "base": base, "head": head, "knownShas": [],
     "home": {
         "kicker": f"Review guide · acme/orders #412 · holds @ {head[:8]}",
-        "heading": "Order holds, in four sittings",
+        "heading": "Order holds, in four pieces",
         "intent": "Let support put a suspicious or unpaid order on hold so it does not ship, and release it by hand or "
                   "automatically after 48 hours. Rolling back is dropping the routes; the table is additive.",
         "before": [{"name": "Support", "text": "emails the warehouse to stop an order"}, {"name": "Warehouse", "via": "email", "text": "removes it by hand, if it sees the email in time"}],
@@ -62,7 +62,7 @@ data = {
                    "This change adds the hold: a record that pauses one order. The risky seams are the rule that an order has one open hold at a time, "
                    "and the pick list, which must never offer a held order."],
         "domainCaption": "The domain in its own words. Hover a term to see its relationships; select it for its definition.",
-        "how": [["One area per sitting", "Each page walks one area in reading order, with its own diagrams."],
+        "how": [["One area per piece", "Each page walks one area in reading order, with its own diagrams."],
                 ["Short on time? Start with the points", "Each page ends with a few points worth a close look, each linked to its line."],
                 ["Comments go to GitHub", "Links open the pull request's diff at the line, so comments land on the PR as usual."]],
     },
@@ -73,7 +73,7 @@ data = {
                  ["expiry-sweep", "Expiry sweep", "A scheduled job that releases holds past their expiry, in batches."],
                  ["pick-list", "Pick list", "The warehouse's list of paid orders with no open hold, oldest first."],
                  ["customer", "Customer", "Who placed the order."]],
-    "sittings": sittings, "checkCount": sum(len(s["checks"]) for s in sittings),
+    "pieces": pieces, "checkCount": sum(len(s["checks"]) for s in pieces),
     "handson": {"title": "Try it on the preview", "effort": 1, "intro": "The preview runs this pull request with a copy of last week's orders.",
                 "tries": [{"title": "Hold an order", "text": "Use the explorer below to hold order A-1001 for address_check, then hold it again: the second answers 409."},
                           {"title": "Watch the pick list", "text": "A-1001 is gone from the warehouse view. Release the hold and it is back on the next refresh.",
@@ -94,12 +94,12 @@ data = {
                         "headers": ["Authorization: Bearer $STAFF_TOKEN"], "runTitle": "Run in your terminal, with your staff token in $STAFF_TOKEN"}]},
     "preview": {"sha": head[:8]},
     "tables": {"order_holds": {"what": "One row per hold: which order, why, when it expires and when it was released.", "writes": "POST and DELETE holds, the expiry sweep",
-                               "reads": "The pick list, the sweep", "sitting": 1, "partition": None, "anchor": "",
+                               "reads": "The pick list, the sweep", "piece": 1, "partition": None, "anchor": "",
                                "cols": [["id", "uuid", True, None, False], ["order_id", "uuid", False, "public.orders.id", False], ["reason", "text", False, None, False],
                                         ["placed_at", "timestamp with time zone", False, None, False], ["expires_at", "timestamp with time zone", False, None, False],
                                         ["released_at", "timestamp with time zone", False, None, True]],
                                "indexes": [["uq_order_holds_open", ["order_id"], True, "released_at IS NULL"], ["ix_order_holds_expiry", ["expires_at"], False, "released_at IS NULL"]]},
-               "orders": {"what": "Customers' orders and their status. Unchanged by this pull request.", "writes": "Checkout, payments", "reads": "Everything", "sitting": 3,
+               "orders": {"what": "Customers' orders and their status. Unchanged by this pull request.", "writes": "Checkout, payments", "reads": "Everything", "piece": 3,
                           "partition": None, "anchor": "", "cols": [["id", "uuid", True, None, False], ["customer_id", "uuid", False, None, False], ["status", "text", False, None, False], ["total_cents", "bigint", False, None, False]],
                           "indexes": []}},
     "groups": {"Ordering": ["orders", "order_holds"]},

@@ -69,7 +69,7 @@ def main() -> int:
 
     changed = set(git(repo, "diff", "--name-only", base, head).split())
     commits = set(git(repo, "rev-list", f"{base}..{head}").split())
-    linked = [data.get("sittings", []), data.get("tables", {})]  # file references live here; the OpenAPI spec has its own "path" keys
+    linked = [data.get("pieces", []), data.get("tables", {})]  # file references live here; the OpenAPI spec has its own "path" keys
     for obj in (o for part in linked for o in walk(part)):
         if not isinstance(obj.get("path"), str):
             continue

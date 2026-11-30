@@ -1,7 +1,7 @@
 # data.json: what the template renders
 
 `assets/site/guide.js` and `scripts/build_pages.py` read one `data.json`. Every value comes from the forge, the repo
-or a content agent's sitting file. Nothing about the change is typed into the HTML by hand.
+or a content agent's piece file. Nothing about the change is typed into the HTML by hand.
 
 ```jsonc
 {
@@ -17,17 +17,17 @@ or a content agent's sitting file. Nothing about the change is typed into the HT
   "knownShas": ["<preview's deployed sha>"],                        // other shas the pages may show
   "home": {
     "kicker": "Review guide · project !412 · branch @ <short head>",
-    "heading": "The change, in N sittings",
+    "heading": "The change, in N pieces",
     "intent": "Three sentences at most: what changes and why, and how it rolls back.",
     "before": [{"name": "Service", "text": "what it does", "lines": ["table_a"], "many": true}],
     "after": [{"name": "...", "via": "label on the arrow before this node", "new": true}],
     "domain": ["Paragraph of prose (may hold <b>)", "..."],
     "domainCaption": "Hover a term to see its relationships; select it for its definition below.",
-    "how": [["One area per sitting", "..."], ["Short on time? Start with the points", "..."], ["Comments go to the forge", "..."]]
+    "how": [["One area per piece", "..."], ["Short on time? Start with the points", "..."], ["Comments go to the forge", "..."]]
   },
   "domainSvg": "<svg ...> from visuals-for-understanding/scripts/domain_map.py, boxes linked to #g-<id>",
   "glossary": [["order", "Order", "Plain definition, one or two sentences."]],   // id matches a domain map box where there is one
-  "sittings": [ /* sitting files from content agents, plus line, anchor (anchors.py), effort 1-4, c4, evidence */ ],
+  "pieces": [ /* piece files from content agents, plus line, anchor (anchors.py), effort 1-4, c4, evidence */ ],
   "checkCount": 0,
   "handson": {"title": "...", "intro": "...", "effort": 3, "tries": [{"title", "text", "url", "urlText"}],
               "links": [["Label", "https://..."]], "explorerIntro": "..."},
@@ -42,14 +42,14 @@ or a content agent's sitting file. Nothing about the change is typed into the HT
                 "writes": true, "shell": "<command that opens a shell there>", "shellTitle": "Open a shell in the container"}]
   },
   "preview": {"sha": "<short sha the preview runs>"},
-  "tables": {"orders": {"what", "writes", "reads", "sitting", "cols": [[name, type, pk, fk, nullable]],
+  "tables": {"orders": {"what", "writes", "reads", "piece", "cols": [[name, type, pk, fk, nullable]],
                         "partition", "indexes": [[name, [cols], unique, where]], "anchor"}},
   "groups": {"Ordering": ["orders", "order_lines"]},
   "edges": [["order_lines", "orders", "order_id", "fk"], ["orders", "customers", "customer_id", "logical"]]
 }
 ```
 
-## Evidence charts (`sitting.evidence[]`)
+## Evidence charts (`piece.evidence[]`)
 
 ```jsonc
 {"finding": "The heading: what the numbers show",

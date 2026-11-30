@@ -3,7 +3,7 @@
     python3 build_pages.py <site dir>
 
 index.html is the published page (the host wraps it, so it starts without a doctype); every other page is a full
-document. Pages: index (home), s1..sN (one per sitting; the last may be hands-on), tables.html (if data has tables).
+document. Pages: index (home), s1..sN (one per piece; the last may be hands-on), tables.html (if data has tables).
 """
 
 import html
@@ -64,8 +64,8 @@ def home(d: dict) -> str:
 <div class="col"><h2>Glossary</h2><p class="mute small">The words the code and these pages use, in the order you will meet them.</p>
 <dl class="glossary" id="glossary"></dl></div></section>
 <section class="gut"><div class="wide"><h2>How to review</h2><div class="how">{how}</div>
-  <h2>Sittings</h2><div class="map" id="map"></div><div class="meter" aria-hidden="true"><i id="meter"></i></div>
-  <p class="mute small" style="margin-top:6px"><span id="progress"></span> &middot; more dots, a longer sitting &middot; your ticks stay in this browser only</p>
+  <h2>Pieces</h2><div class="map" id="map"></div><div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <p class="mute small" style="margin-top:6px"><span id="progress"></span> &middot; more dots, more to read &middot; your ticks stay in this browser only</p>
   {'<p style="margin:28px 0 48px">Reference: <a href="tables.html">every table, column and index</a>.</p>' if d.get("tables") else '<p style="margin-bottom:48px"></p>'}
 </div></section></main>{SCRIPTS}'''
 
@@ -82,10 +82,10 @@ def handson(d: dict, n: int) -> str:
                 '<a href="openapi.json" target="_blank" rel="noopener">openapi.json</a>. ' + links + '</p></div></section>') if d.get("openapi") else ""
     dots = "●" * h["effort"] + f'<s>{"●" * (4 - h["effort"])}</s>'
     return full(h["title"], f'data-page="handson" data-n="{n}"', f'''<main><header class="hero gut"><div class="col">
-  <div class="kicker"><span>Sitting {n} of {n}</span><span class="pips" aria-label="effort {h["effort"]} of 4">{dots}</span></div>
+  <div class="kicker"><span>Piece {n} of {n}</span><span class="pips" aria-label="effort {h["effort"]} of 4">{dots}</span></div>
   <h1>{e(h["title"])}</h1><p class="lede">{e(h["intro"])}</p></div></header>
 <section class="gut"><div class="col"><h2>Things to try</h2><ol class="steps">{tries}</ol><div class="warn" id="previewnote"></div></div></section>
-{explorer}<section class="gut"><div class="col"><nav class="pager"><a href="s{n - 1}.html"><span>Previous</span>Sitting {n - 1}</a>
+{explorer}<section class="gut"><div class="col"><nav class="pager"><a href="s{n - 1}.html"><span>Previous</span>Piece {n - 1}</a>
 <a href="index.html" style="text-align:right"><span>Finished</span>Overview</a></nav></div></section></main>''')
 
 
@@ -93,16 +93,16 @@ def main() -> None:
     site = Path(sys.argv[1])
     d = json.loads((site / "data.json").read_text())
     (site / "index.html").write_text(home(d))
-    count = len(d["sittings"])
-    for s in d["sittings"]:
+    count = len(d["pieces"])
+    for s in d["pieces"]:
         if s.get("handson"):
             (site / f's{s["n"]}.html').write_text(handson(d, s["n"]))
         else:
-            (site / f's{s["n"]}.html').write_text(full(f'{s["n"]}. {s["title"]}', f'data-page="sitting" data-n="{s["n"]}"', '<main id="main"></main>'))
+            (site / f's{s["n"]}.html').write_text(full(f'{s["n"]}. {s["title"]}', f'data-page="piece" data-n="{s["n"]}"', '<main id="main"></main>'))
     if d.get("tables"):
         (site / "tables.html").write_text(full("Tables", 'data-page="tables"',
             '<main class="gut"><div class="wide tlayout"><aside class="tlist" id="tlist"></aside><article id="tview"></article></div></main>'))
-    print(f"wrote index, {count} sittings{', tables' if d.get('tables') else ''}")
+    print(f"wrote index, {count} pieces{', tables' if d.get('tables') else ''}")
 
 
 if __name__ == "__main__":

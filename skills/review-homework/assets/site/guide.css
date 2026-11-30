@@ -1,7 +1,7 @@
 @charset "utf-8";
 /* VOICE work: a calm reading companion for colleagues, one area per page
-   IDEA a planning office's route sheet: a map of sittings, then one sheet per sitting with numbered steps
-   PICTURE each sitting opens with its own diagram; the overview opens with the storage before and after
+   IDEA a planning office's route sheet: a map of pieces, then one sheet per piece with numbered steps
+   PICTURE each piece opens with its own diagram; the overview opens with the storage before and after
    COLOUR soft off-white ground (less glare than pure white), blue-grey ink (softer than black, ~13:1),
           one calm blue accent (trust, focus; red is kept out because it reads as error); amber only for real
           warnings; green plus a tick for done, so no state relies on colour alone. Every text pair meets WCAG AA.

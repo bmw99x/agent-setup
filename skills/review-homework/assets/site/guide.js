@@ -1,7 +1,7 @@
 {
 const ATTRS = (document.getElementById("attrs") || document.body).dataset;  // the overview is wrapped, so its attributes sit on #attrs
-const PAGE = ATTRS.page;          // overview | sitting | tables | handson
-const SITTING = +(ATTRS.n || 0);
+const PAGE = ATTRS.page;          // overview | piece | tables | handson
+const PIECE = +(ATTRS.n || 0);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const store = {get(k, d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch{}}};
@@ -50,29 +50,29 @@ const commitUrl = sha => D.commitUrl.replace("{sha}", sha);   // the commit insi
 const blobUrl = (path, anchor) => `${D.blob}/${path}${anchor ? "#" + anchor : ""}`;
 
 function nav() {
-  const s = D.sittings.map(x => `<a href="s${x.n}.html" title="${esc(x.title)}" class="${state.done.includes(x.n) ? "done" : ""}" ${PAGE === "sitting" && SITTING === x.n || PAGE === "handson" && x.n === D.sittings.length ? 'aria-current="page"' : ""}>${x.n}</a>`).join("");
-  $("#nav").innerHTML = `<div class="in gut"><a class="home" href="index.html">${esc(D.title)}</a><div class="sits" aria-label="Sittings">${s}</div>
+  const s = D.pieces.map(x => `<a href="s${x.n}.html" title="${esc(x.title)}" class="${state.done.includes(x.n) ? "done" : ""}" ${PAGE === "piece" && PIECE === x.n || PAGE === "handson" && x.n === D.pieces.length ? 'aria-current="page"' : ""}>${x.n}</a>`).join("");
+  $("#nav").innerHTML = `<div class="in gut"><a class="home" href="index.html">${esc(D.title)}</a><div class="sits" aria-label="Pieces">${s}</div>
     <div class="ref">${D.tables ? `<a href="tables.html" ${PAGE === "tables" ? 'aria-current="page"' : ""}>Tables</a>` : ""}<a href="${esc(D.mr)}" target="_blank" rel="noopener">${esc(D.mrLabel)}</a></div></div>`;
 }
 
 function overview() {
-  const total = D.sittings.reduce((a, s) => a + s.effort, 0);
-  const doneEffort = D.sittings.filter(s => state.done.includes(s.n)).reduce((a, s) => a + s.effort, 0);
+  const total = D.pieces.reduce((a, s) => a + s.effort, 0);
+  const doneEffort = D.pieces.filter(s => state.done.includes(s.n)).reduce((a, s) => a + s.effort, 0);
   $("#meter").style.width = `${Math.round(doneEffort / total * 100)}%`;
-  $("#progress").textContent = `${state.done.length} of ${D.sittings.length} sittings read · ${state.seen.length} of ${D.checkCount} points looked at`;
-  $("#map").innerHTML = D.sittings.map(s => `<a class="card ${state.done.includes(s.n) ? "done" : ""}" href="s${s.n}.html">
+  $("#progress").textContent = `${state.done.length} of ${D.pieces.length} pieces read · ${state.seen.length} of ${D.checkCount} points looked at`;
+  $("#map").innerHTML = D.pieces.map(s => `<a class="card ${state.done.includes(s.n) ? "done" : ""}" href="s${s.n}.html">
       <span class="n">${s.n}</span><h3>${esc(s.title)}</h3><p>${esc(s.summary)}</p>
       <span class="foot">${pips(s.effort)}<span>${state.done.includes(s.n) ? "✓ read" : s.checks.length ? s.checks.length + " points" : "hands-on"}</span></span></a>`).join("");
 }
 
-function sitting() {
-  const s = D.sittings.find(x => x.n === SITTING);
+function piece() {
+  const s = D.pieces.find(x => x.n === PIECE);
   document.title = `${s.n}. ${s.title}`;
-  const prev = D.sittings.find(x => x.n === s.n - 1), next = D.sittings.find(x => x.n === s.n + 1);
+  const prev = D.pieces.find(x => x.n === s.n - 1), next = D.pieces.find(x => x.n === s.n + 1);
   const done = state.done.includes(s.n);
   $("#main").innerHTML = `
     <header class="hero gut"><div class="col">
-      <div class="kicker"><span>Sitting ${s.n} of ${D.sittings.length}</span>${pips(s.effort)}</div>
+      <div class="kicker"><span>Piece ${s.n} of ${D.pieces.length}</span>${pips(s.effort)}</div>
       <h1>${esc(s.title)}</h1><p class="lede">${esc(s.summary)}</p>
       <button class="done-toggle" id="done" aria-pressed="${done}">${done ? "✓ Read" : "Mark as read"}</button>
     </div><div class="wide">${figure(s.picture)}</div></header>
@@ -171,7 +171,7 @@ function tables() {
         ${t.indexes.map(i => `<tr><td class="mono">${esc(i[0])}${i[2] ? '<span class="tag">unique</span>' : ""}</td><td class="mono">${esc(i[1].join(", "))}</td><td class="mono">${esc(i[3] || "")}</td></tr>`).join("")}
       </tbody></table>` : `<p class="mute">None beyond the primary key.${name === "revision_locations" ? " Each revision's partition carries its own indexes, created when it is built." : ""}</p>`}</div></details>
       <details class="acc"><summary>Relationships (${rels.length})</summary><div><ul>${rels.map(e => `<li><a href="#${slug(e[0] === name ? e[1] : e[0])}" class="mono">${esc(e[0] === name ? e[1] : e[0])}</a> on <span class="mono">${esc(e[2])}</span>${e[3] === "logical" ? ' <span class="tag">in code</span>' : ""}</li>`).join("")}</ul></div></details>
-      <p style="margin-top:16px"><a href="${esc(lineUrl(t.anchor))}" target="_blank" rel="noopener">Open its create_table in the MR</a> <span class="mute small">· walkthrough: <a href="s${t.sitting}.html">sitting ${t.sitting}</a></span></p>`;
+      <p style="margin-top:16px"><a href="${esc(lineUrl(t.anchor))}" target="_blank" rel="noopener">Open its create_table in the MR</a> <span class="mute small">· walkthrough: <a href="s${t.piece}.html">piece ${t.piece}</a></span></p>`;
     await drawAll($("#tview"));
     window.scrollTo({top: 0});
   };
@@ -275,7 +275,7 @@ async function start() {
   if (window.mermaid) mermaid.initialize({startOnLoad: false, theme: dark() ? "dark" : "neutral", securityLevel: "strict", fontFamily: "Schibsted Grotesk, sans-serif", fontSize: 15, er: {useMaxWidth: false}, flowchart: {useMaxWidth: true}, sequence: {useMaxWidth: true}});
   nav();
   if (PAGE === "overview") { overview(); domainMap(); }
-  if (PAGE === "sitting") { sitting(); wireChecks(); }
+  if (PAGE === "piece") { piece(); wireChecks(); }
   if (PAGE === "handson") {
     const p = D.preview || {};
     const note = $("#previewnote");

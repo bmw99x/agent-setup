@@ -16,7 +16,7 @@ and wording rules.
 | Numbered steps, chunks of 4 to 7 | People follow sequences well and hold about 4 to 7 items in working memory |
 | Detail behind accordions and "fine to skip" lists | Progressive disclosure: skimmers see the essentials, readers can open the rest |
 | One main action per view, nav fixed in place | Fewer choices are faster to act on (Hick's law); a constant nav keeps people oriented |
-| Effort dots, never minutes or hours | Avoids time pressure and arguments over estimates; relative effort is enough to plan a sitting |
+| Effort dots, never minutes or hours | Avoids time pressure and arguments over estimates; relative effort is enough to plan a piece |
 | Peer wording: "Worth a close look", "Mark as read", "Fine to skip" | Reviewers are colleagues, not students. No quizzes and no questions to answer |
 | Each chart's heading states its finding; the source is cited under it | People read the heading first; the citation lets them check the number |
 | Diagrams shrink only while text stays at least 12px, then scroll in their own box | A diagram whose text is a smudge is worse than one that scrolls |

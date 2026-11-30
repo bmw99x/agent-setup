@@ -9,7 +9,7 @@ import fs from "fs";
 const [BASE, OUT, SITE] = process.argv.slice(2);
 const D = JSON.parse(fs.readFileSync(`${SITE}/data.json`, "utf8"));
 const tables = Object.keys(D.tables || {});
-const pages = ["index.html", ...D.sittings.map(s => `s${s.n}.html`), ...(tables.length ? ["tables.html", ...tables.map(t => `tables.html#${t.replace(/_/g, "-")}`)] : [])];
+const pages = ["index.html", ...D.pieces.map(s => `s${s.n}.html`), ...(tables.length ? ["tables.html", ...tables.map(t => `tables.html#${t.replace(/_/g, "-")}`)] : [])];
 const views = [["laptop", 1280, 860], ["phone", 390, 844]];
 const browser = await chromium.launch();
 const problems = [];

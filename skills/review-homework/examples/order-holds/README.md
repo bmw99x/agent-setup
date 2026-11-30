@@ -15,6 +15,6 @@ Then run the skill's checks on `/tmp/holds-guide/site`: `check_diagrams.mjs`, `c
 |---|---|
 | ![](screenshots/home.png) | ![](screenshots/domain-map-dark.png) |
 
-| Evidence chart | C4 container view | A sitting on a phone |
+| Evidence chart | C4 container view | A piece on a phone |
 |---|---|---|
-| ![](screenshots/evidence-dark.png) | ![](screenshots/c4.png) | ![](screenshots/sitting-phone.png) |
+| ![](screenshots/evidence-dark.png) | ![](screenshots/c4.png) | ![](screenshots/piece-phone.png) |
