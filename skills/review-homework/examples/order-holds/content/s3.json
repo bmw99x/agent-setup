@@ -1,0 +1,15 @@
+{"n": 3, "title": "Shipping skips held orders", "summary": "The warehouse pick list now leaves out any order with an open hold. A partial index keeps that read fast.",
+ "picture": {"caption": "The pick list: paid orders minus those with an open hold.", "mermaid": "flowchart LR\n  O[(orders: paid)] --> J{\"open hold?\"}\n  H[(order_holds: open)] --> J\n  J -->|no| P[\"Pick list\"]\n  J -->|yes| S[\"Skipped until released\"]"},
+ "steps": [
+  {"title": "The pick list", "text": "shippable_orders returns paid orders with no open hold, oldest first. This is the one place the hold changes what the warehouse sees.", "path": "orders/shipping.py", "symbol": "def shippable_orders("},
+  {"title": "Why a partial index", "text": "Open holds are a small slice of all holds, so indexing only rows where released_at is null keeps the index tiny and the anti-join quick, for both the pick list and the sweep.", "path": "migrations/0007_order_holds.sql", "symbol": "CREATE INDEX ix_order_holds_expiry"}
+ ],
+ "checks": [
+  {"title": "A held order disappears silently", "check": "The pick list gives no sign an order was skipped; the warehouse may need a count of held orders.", "path": "orders/shipping.py", "symbol": "def shippable_orders("}
+ ],
+ "evidence": [{"finding": "Reading open holds through a partial index made the pick list 30 times faster", "note": "Copy of production: 4.1M orders, 38k open holds. Log scale.", "unit": "s", "kind": "dumbbell",
+   "series": ["Before", "After"], "rows": [["Pick list, first page", 2.4, 0.08], ["Expiry sweep, one batch", 1.9, 0.05]],
+   "source": {"path": "docs/decisions/holds.md", "anchor": "the-pick-list-reads-open-holds-through-a-partial-index-2026-03-04"}}],
+ "tables": ["order_holds"],
+ "supplementary": [{"title": "The pick list measurements", "path": "docs/decisions/holds.md", "anchor": "the-pick-list-reads-open-holds-through-a-partial-index-2026-03-04", "why": "Before and after numbers for the partial index"}],
+ "skip": []}

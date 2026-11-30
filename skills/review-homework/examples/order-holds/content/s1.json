@@ -1,0 +1,17 @@
+{"n": 1, "title": "The hold and its table", "summary": "A hold stops one order from shipping until someone, or its expiry, releases it. The database guarantees an order has at most one open hold.",
+ "picture": {"caption": "A hold's life: placed, then released by hand or by the expiry sweep.", "mermaid": "stateDiagram-v2\n  [*] --> Open: place_hold\n  Open --> Released: release_hold\n  Open --> Released: release_expired\n  Released --> Released: release again, no-op\n  Released --> [*]"},
+ "steps": [
+  {"title": "One table, one open hold per order", "text": "order_holds records each hold with its reason and expiry. A partial unique index on order_id, limited to rows not yet released, is what stops two open holds on one order: the rule lives in the database, so two clerks racing cannot both win.", "path": "migrations/0007_order_holds.sql", "symbol": "CREATE UNIQUE INDEX uq_order_holds_open"},
+  {"title": "Reasons are a closed list", "text": "Three reasons are allowed, checked both by the table's CHECK constraint and in code before the insert, so an unknown reason is refused with a clear message instead of a constraint error.", "path": "orders/holds.py", "symbol": "HOLD_REASONS = "},
+  {"title": "Placing a hold", "text": "place_hold validates the reason and sets the expiry 48 hours ahead. It leaves the one-open-hold rule to the index, and the API turns that refusal into a 409.", "path": "orders/holds.py", "symbol": "def place_hold(",
+   "diagram": {"caption": "Two clerks hold the same order at once: the index lets one through.", "mermaid": "sequenceDiagram\n  participant A as Clerk A\n  participant B as Clerk B\n  participant DB as order_holds\n  A->>DB: insert open hold\n  B->>DB: insert open hold\n  DB-->>A: created\n  DB-->>B: unique violation\n  Note over B: API answers 409"}},
+  {"title": "Releasing is safe to repeat", "text": "release_hold stamps released_at. Releasing a hold that is already released changes nothing, so a retried request or a double click does no harm.", "path": "orders/holds.py", "symbol": "def release_hold("}
+ ],
+ "checks": [
+  {"title": "The index is the only guard", "check": "No code checks for an existing open hold first; confirm every insert path goes through the table, never a cache.", "path": "migrations/0007_order_holds.sql", "symbol": "CREATE UNIQUE INDEX uq_order_holds_open"},
+  {"title": "Expiry is fixed at 48 hours", "check": "DEFAULT_HOLD is not configurable; fraud review may need longer. Worth agreeing before release.", "path": "orders/holds.py", "symbol": "DEFAULT_HOLD = "},
+  {"title": "Reason list kept in two places", "check": "The CHECK constraint and HOLD_REASONS must change together; a new reason added to one only will fail at runtime.", "path": "orders/holds.py", "symbol": "HOLD_REASONS = "}
+ ],
+ "tables": ["order_holds"],
+ "supplementary": [{"title": "One open hold per order", "path": "docs/decisions/holds.md", "anchor": "one-open-hold-per-order-enforced-by-the-database-2026-03-02", "why": "Why the database, not the code, enforces it"}],
+ "skip": ["README changes"]}
