@@ -27,6 +27,8 @@ Spec (a library lending domain as the example):
 }
 
 Colours are page tokens: "accent", "caller" or "callee" (each with its -soft fill), so both themes work.
+Optional, for an interactive page: a box's "link" (e.g. "#glossary-loan") makes it a link, and every relationship
+carries data-from and data-to, so the page can highlight a concept's relationships on hover.
 A relationship between neighbours in a column or row is a straight line; any other runs corner to corner, so lay
 the grid out so most relationships are neighbours. Each edge takes the colour of the context it starts in.
 """
@@ -95,18 +97,22 @@ def draw(spec: dict) -> str:
     for edge in spec["edges"]:
         a, b = boxes[edge["from"]], boxes[edge["to"]]
         edges.append((*edge_geometry(a, b), edge["label"], colour_of(spec, a)))
-    for path, *_, colour in edges:
+    ends = [f'data-from="{escape(e["from"])}" data-to="{escape(e["to"])}"' for e in spec["edges"]]
+    for (path, *_, colour), end in zip(edges, ends, strict=True):
         out.append(
-            f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.5" stroke-dasharray="6 5" '
-            'marker-end="url(#dm-arrow)"></path>'
+            f'<path class="dm-edge" {end} d="{path}" fill="none" stroke="{colour}" stroke-width="1.5" '
+            'stroke-dasharray="6 5" marker-end="url(#dm-arrow)"></path>'
         )
-    for _, x, y, anchor, label, colour in edges:
+    for (_, x, y, anchor, label, colour), end in zip(edges, ends, strict=True):
         out.append(
-            f'<text x="{x}" y="{y}" text-anchor="{anchor}" fill="{colour}" paint-order="stroke" '
+            f'<text class="dm-edge" {end} x="{x}" y="{y}" text-anchor="{anchor}" fill="{colour}" paint-order="stroke" '
             f'stroke="var(--panel)" stroke-width="4" stroke-linejoin="round">{escape(label)}</text>'
         )
     for box in spec["boxes"]:
         x, y, colour = box_x(box), box_y(box), colour_of(spec, box)
+        link = box.get("link")
+        out.append(f'<a class="dm-box" data-id="{escape(box["id"])}" href="{escape(link)}">' if link else
+                   f'<g class="dm-box" data-id="{escape(box["id"])}">')
         if box["id"] == spec.get("core"):
             out.append(f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" fill="{colour}"></rect>')
             name_fill = line_fill = "var(--panel)"
@@ -127,6 +133,7 @@ def draw(spec: dict) -> str:
                 f'<text x="{centre}" y="{y + 48 + i * LINE_STEP}" text-anchor="middle" fill="{line_fill}">'
                 f"{escape(line)}</text>"
             )
+        out.append("</a>" if link else "</g>")
     out.append("</svg>")
     return "".join(out)
 
@@ -138,6 +145,12 @@ def main() -> None:
     unknown -= {box["id"] for box in spec["boxes"]}
     if unknown:
         raise SystemExit(f"edges name unknown boxes: {sorted(unknown)}")
+    # a label between two columns sits in a 70-unit gap: about 12 characters at this size before it runs into a box
+    boxes = {box["id"]: box for box in spec["boxes"]}
+    for edge in spec["edges"]:
+        a, b = boxes[edge["from"]], boxes[edge["to"]]
+        if a["row"] == b["row"] and a["col"] != b["col"] and len(edge["label"]) > 12:
+            print(f'warning: "{edge["label"]}" ({edge["from"]} -> {edge["to"]}) is too long for the gap between columns')
     out_path.write_text(draw(spec))
     print(f"{out_path}: {len(spec['boxes'])} concepts, {len(spec['edges'])} relationships")
 
