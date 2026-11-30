@@ -65,11 +65,19 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
      - Disambiguate words with two meanings.
 5. **Fill the anchors.** Run `python3 scripts/anchors.py <repo> <base> <head> content/s<n>.json --forge gitlab|github`
    on each sitting file. Anchors must come from the forge's diff_refs.
-6. **Draw the C4 views.** Render each sitting's `c4spec` with `visuals-for-understanding`'s `scripts/c4_map.py`, and
-   store the result as `"c4": {"caption", "svg"}`.
-7. **Assemble `site/data.json`** to [references/data-schema.md](references/data-schema.md).
-   - Copy `assets/site/guide.css` and `guide.js` into `site/`, then run `python3 scripts/build_pages.py site`.
-   - The template already holds the design: adapt wording or palette only for a project with its own design system.
+6. **Assemble the site.** Write a `config.json` (format in the docstring of `scripts/assemble.py`) from what step 1
+   read, then run `python3 scripts/assemble.py config.json content site`. It:
+   - fills forge-exact anchors (step 5);
+   - draws each sitting's `c4spec` with `visuals-for-understanding`'s `c4_map.py` and the domain map with its
+     `domain_map.py`;
+   - trims the OpenAPI spec to the change's paths;
+   - writes `data.json` ([references/data-schema.md](references/data-schema.md));
+   - copies the template and builds the pages.
+
+   For a related change in another repo, list each sibling guide under `related`. The template already holds the
+   design: adapt wording or palette only for a project with its own design system.
+7. **Hidden routes.** If the project hides routes from its OpenAPI spec, generate the spec locally with every route
+   made visible in memory, never by editing the repo.
 8. **Check diagrams.** Install Mermaid and jsdom once into scratch, then run `node scripts/check_diagrams.mjs
    site/data.json`. Every diagram must parse; fix the source, never drop a diagram silently.
 9. **Check links and freshness.** Run `python3 scripts/check_links.py site/data.json <repo> --forge ...`. It fails if:

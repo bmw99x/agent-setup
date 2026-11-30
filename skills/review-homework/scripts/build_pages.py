@@ -37,6 +37,12 @@ def chain(nodes: list[dict]) -> str:
     return "".join(out)
 
 
+def related(h: dict) -> str:
+    """Sibling guides of the same feature (other repos' changes), as one quiet line under the intent."""
+    links = " &middot; ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in h.get("related", []))
+    return f'<p class="mute small">Related guides: {links}</p>' if links else ""
+
+
 def home(d: dict) -> str:
     h = d["home"]
     before_after = ""
@@ -52,7 +58,7 @@ def home(d: dict) -> str:
     return f'''<meta charset="utf-8"><title>{e(d["title"])}</title><meta name="claude:viewport-fit-sides" content="cover">{FONTS}
 <div hidden id="attrs" data-page="overview"></div><header class="nav" id="nav"></header>
 <main><header class="hero gut"><div class="col"><div class="kicker"><span>{e(h["kicker"])}</span></div>
-  <h1>{e(h["heading"])}</h1><p class="lede">{e(h["intent"])}</p></div></header>
+  <h1>{e(h["heading"])}</h1><p class="lede">{e(h["intent"])}</p>{related(h)}</div></header>
 {before_after}
 <section class="gut"><div class="col"><h2>The domain in brief</h2>{domain}</div>{c4}
 <div class="col"><h2>Glossary</h2><p class="mute small">The words the code and these pages use, in the order you will meet them.</p>

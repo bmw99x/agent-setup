@@ -52,7 +52,7 @@ const blobUrl = (path, anchor) => `${D.blob}/${path}${anchor ? "#" + anchor : ""
 function nav() {
   const s = D.sittings.map(x => `<a href="s${x.n}.html" title="${esc(x.title)}" class="${state.done.includes(x.n) ? "done" : ""}" ${PAGE === "sitting" && SITTING === x.n || PAGE === "handson" && x.n === D.sittings.length ? 'aria-current="page"' : ""}>${x.n}</a>`).join("");
   $("#nav").innerHTML = `<div class="in gut"><a class="home" href="index.html">${esc(D.title)}</a><div class="sits" aria-label="Sittings">${s}</div>
-    <div class="ref"><a href="tables.html" ${PAGE === "tables" ? 'aria-current="page"' : ""}>Tables</a><a href="${esc(D.mr)}" target="_blank" rel="noopener">${esc(D.mrLabel)}</a></div></div>`;
+    <div class="ref">${D.tables ? `<a href="tables.html" ${PAGE === "tables" ? 'aria-current="page"' : ""}>Tables</a>` : ""}<a href="${esc(D.mr)}" target="_blank" rel="noopener">${esc(D.mrLabel)}</a></div></div>`;
 }
 
 function overview() {
@@ -256,7 +256,7 @@ function curl() {
   const url = `${base}${path}${q.length ? "?" + q.join("&") : ""}`;
   const body = $("#body")?.value.trim();
   let cmd = `curl -s -X ${current.verb.toUpperCase()} '${url}'`;
-  for (const h of current.group.headers || []) cmd += ` \\\n  -H '${h}'`;
+  for (const h of current.group.headers || []) cmd += ` \\\n  -H "${h}"`;   // double quotes, so $TOKEN expands in the shell
   if (body) cmd += ` \\\n  -H 'Content-Type: application/json' \\\n  -d '${body.replace(/'/g, "'\\''").replace(/\s*\n\s*/g, " ")}'`;
   $("#curl").textContent = cmd + " | head -c 4000; echo";
 }
@@ -280,7 +280,7 @@ async function start() {
     const p = D.preview || {};
     const note = $("#previewnote");
     if (note) note.innerHTML = p.sha && p.sha !== D.head.slice(0, p.sha.length) ? `The preview runs <span class="mono">${esc(p.sha)}</span>, behind this change's head <span class="mono">${esc(D.head.slice(0, 8))}</span>. Commits since then appear after the next redeploy.` : `The preview runs this change's head, <span class="mono">${esc(D.head.slice(0, 8))}</span>.`;
-    handson();
+    if (D.openapi) handson();   // a change with no API of its own has a hands-on page without the explorer
   }
   if (PAGE === "tables") { tables(); return; }
   document.querySelectorAll(".mm[data-src]").forEach(el => { el.dataset.i = DIAGRAMS.push(D.diagrams[el.dataset.src]) - 1; });

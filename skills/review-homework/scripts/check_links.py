@@ -69,7 +69,10 @@ def main() -> int:
 
     changed = set(git(repo, "diff", "--name-only", base, head).split())
     commits = set(git(repo, "rev-list", f"{base}..{head}").split())
-    for obj in walk(data):
+    linked = [data.get("sittings", []), data.get("tables", {})]  # file references live here; the OpenAPI spec has its own "path" keys
+    for obj in (o for part in linked for o in walk(part)):
+        if not isinstance(obj.get("path"), str):
+            continue
         if "path" in obj and "symbol" in obj:
             where = f"{obj['path']}:{obj.get('line')}"
             if obj["path"] not in changed:
@@ -111,10 +114,12 @@ def main() -> int:
             notes.append(f"{page.name}: typed date {date}: confirm it is still true at {head[:8]}")
 
     if not offline:
-        urls = {u for obj in walk(data) for v in obj.values() if isinstance(v, str) for u in re.findall(r"https?://[^\s\"'<>]+", v)}
+        content = {k: v for k, v in data.items() if k not in ("openapi", "domainSvg")}
+        urls = {u for obj in walk(content) for v in obj.values() if isinstance(v, str) for u in re.findall(r"https?://[^\s\"'<>]+", v)}
         for page in site.parent.glob("*.html"):
             urls |= set(re.findall(r'href="(https?://[^"]+)"', page.read_text()))
-        for url in sorted(u for u in urls if "#" not in u.split("/")[-1] or True):
+        skip = ("fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net")  # assets and preconnect hints, not pages
+        for url in sorted(u for u in urls if "{" not in u and not any(h in u for h in skip)):
             target = url.split("#")[0]
             try:
                 request = urllib.request.Request(target, method="GET", headers={"User-Agent": "review-homework-link-check"})

@@ -31,7 +31,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-PITCH, BOX_W, BOX_H = 280, 210, 92   # a 70-unit gap between columns holds a short label
+PITCH, BOX_W, BOX_H = 280, 210, 104   # a 70-unit gap between columns holds a short label
 LEFT, TOP, ROW_STEP = 20, 86, 172
 COLOUR = {"person": "caller", "external": "caller", "container": "accent", "store": "callee"}
 KIND = {"person": "person", "external": "external system", "container": "container", "store": "store"}
@@ -55,7 +55,10 @@ def text_lines(text: str, width: float, size: float = 11.5) -> list[str]:
             line = f"{line} {word}".strip()
     if line:
         lines.append(line)
-    return lines[:2]
+    if len(lines) > 2:
+        lines = lines[:2]
+        lines[1] = lines[1].rstrip(",;:") + "…"  # never cut a description silently
+    return lines
 
 
 def box(node: dict) -> str:
@@ -82,7 +85,7 @@ def box(node: dict) -> str:
         out.append(f'<text x="{centre}" y="{line_y}" text-anchor="middle" font-size="11" font-style="italic" '
                    f'fill="var(--muted)">[{escape(node["tech"])}]</text>')
         line_y += 15
-    for line in text_lines(node.get("text", ""), w - 16)[: 2 if not node.get("tech") else 1]:
+    for line in text_lines(node.get("text", ""), w - 16):  # two lines always fit under the name and tech
         out.append(f'<text x="{centre}" y="{line_y}" text-anchor="middle" fill="var(--ink)">{escape(line)}</text>')
         line_y += 15
     return f'<g class="c4-node" data-id="{escape(node["id"])}">{"".join(out)}</g>'

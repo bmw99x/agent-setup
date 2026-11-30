@@ -142,7 +142,7 @@ td.mono{font-size:13px}
 .api{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
 .eps{max-height:680px;overflow:auto}
 .eps h3{font-size:13px;color:var(--mute);font-weight:500;margin:12px 0 4px}
-.eps button{display:grid;grid-template-columns:54px minmax(0,1fr);gap:6px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);padding:6px;border-radius:4px;cursor:pointer;font:12.5px/1.35 "JetBrains Mono",monospace}
+.eps button{display:grid;grid-template-columns:54px minmax(0,1fr);overflow-wrap:anywhere;gap:6px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);padding:6px;border-radius:4px;cursor:pointer;font:12.5px/1.35 "JetBrains Mono",monospace}
 .eps button[aria-pressed=true]{background:var(--soft);border-color:var(--brick)}
 .verb{font-weight:500;color:var(--brick)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
