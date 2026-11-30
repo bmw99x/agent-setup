@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent.parent                                   # skills/review-homework
 DOMAIN_MAP = SKILL.parent / "visuals-for-understanding/scripts/domain_map.py"
+C4_MAP = SKILL.parent / "visuals-for-understanding/scripts/c4_map.py"
 work = Path(sys.argv[1]).resolve()
 repo, site, content = work / "acme-orders", work / "site", work / "content"
 for path in (site, content):
@@ -33,6 +34,11 @@ for n in (1, 2, 3):
     s = json.loads(target.read_text())
     s.setdefault("evidence", [])
     s.setdefault("c4", None)
+    if s.get("c4spec"):  # C4 views come from c4_map.py, never Mermaid's C4 layout
+        spec = s.pop("c4spec")
+        (content / f"c4-s{n}.json").write_text(json.dumps(spec))
+        subprocess.run([sys.executable, "-I", str(C4_MAP), str(content / f"c4-s{n}.json"), str(content / f"c4-s{n}.svg")], check=True)
+        s["c4"] = {"caption": spec["caption"], "svg": (content / f"c4-s{n}.svg").read_text()}
     s["effort"] = {1: 3, 2: 2, 3: 2}[n]
     sittings.append(s)
 sittings.append({"n": 4, "title": "Try it on the preview", "summary": "Hold and release a real order on the preview, and watch it leave and rejoin the pick list.",

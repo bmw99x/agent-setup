@@ -200,3 +200,6 @@ pre.out{background:var(--code);border:1px solid var(--rule);border-radius:6px;pa
 .glossary dt:target,.glossary dt:target+dd{background:var(--soft)}
 .glossary .up{font-size:13px;font-weight:400;margin-left:8px}
 @media(prefers-reduced-motion:reduce){.domainmap .dm-box,.domainmap .dm-edge{transition:none}}
+
+/* C4 views drawn by c4_map.py share the domain map's tokens and font */
+.mm svg .c4-node text,.mm svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}

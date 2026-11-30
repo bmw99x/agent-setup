@@ -65,12 +65,14 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
      - Disambiguate words with two meanings.
 5. **Fill the anchors.** Run `python3 scripts/anchors.py <repo> <base> <head> content/s<n>.json --forge gitlab|github`
    on each sitting file. Anchors must come from the forge's diff_refs.
-6. **Assemble `site/data.json`** to [references/data-schema.md](references/data-schema.md).
+6. **Draw the C4 views.** Render each sitting's `c4spec` with `visuals-for-understanding`'s `scripts/c4_map.py`, and
+   store the result as `"c4": {"caption", "svg"}`.
+7. **Assemble `site/data.json`** to [references/data-schema.md](references/data-schema.md).
    - Copy `assets/site/guide.css` and `guide.js` into `site/`, then run `python3 scripts/build_pages.py site`.
    - The template already holds the design: adapt wording or palette only for a project with its own design system.
-7. **Check diagrams.** Install Mermaid and jsdom once into scratch, then run `node scripts/check_diagrams.mjs
+8. **Check diagrams.** Install Mermaid and jsdom once into scratch, then run `node scripts/check_diagrams.mjs
    site/data.json`. Every diagram must parse; fix the source, never drop a diagram silently.
-8. **Check links and freshness.** Run `python3 scripts/check_links.py site/data.json <repo> --forge ...`. It fails if:
+9. **Check links and freshness.** Run `python3 scripts/check_links.py site/data.json <repo> --forge ...`. It fails if:
    - the change has new commits since the build (rebuild from step 1);
    - a symbol moved, or an anchor is stale;
    - a commit is not in the change;
@@ -79,7 +81,7 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
    - an external link answers 404 or 5xx.
 
    Confirm every typed date it lists is still true.
-9. **Dogfood with Playwright.**
+10. **Dogfood with Playwright.**
    - Serve the site with `python3 -m http.server 8765 --bind 127.0.0.1` as a background task.
    - Run `NODE_PATH=$(npm root -g) node scripts/dogfood.mjs http://127.0.0.1:8765 shots site`. It loads every page
      and every table at laptop (1280) and phone (390) widths, in light and dark. It fails on:
@@ -93,15 +95,15 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
      diagram, the tables page, and the nav with a sitting marked read.
    - Fix what you see and rerun until clean. Clipped text, labels overflowing boxes, illegible charts and crowded
      diagrams count as failures even when the script passes.
-10. **Publish.**
+11. **Publish.**
     - Publish as an artifact: `index.html` is the page, and the other pages, `guide.css`, `guide.js`, `data.json` and
       the spec go in `files`.
-    - On republish to the same artifact, rerun steps 8 and 9 first.
+    - On republish to the same artifact, rerun steps 9 and 10 first.
     - Tell the user the link, that it is private until shared, what the agents found in the code, and anything you
       could not verify.
 
 ## Keeping it current
 
-The guide pins the head it was built from. Before re-sharing, or when the user says the change moved, rerun step 8.
-If the change is stale, rebuild the anchors and data (steps 5 to 9): line anchors shift with every commit.
+The guide pins the head it was built from. Before re-sharing, or when the user says the change moved, rerun step 9.
+If the change is stale, rebuild the anchors and data (steps 5 to 10): line anchors shift with every commit.
 

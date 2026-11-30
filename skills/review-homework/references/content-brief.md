@@ -36,19 +36,21 @@ never run commands that change state.
   words, two or three per sitting.
 - **checks:** 3 to 6 things worth a close look: risks, invariants, subtle behaviour.
 - **supplementary:** 0 to 4 docs or decision records.
-- **diagrams:** if the area spans containers (a client, an API, a worker, a database, a queue), add
-  `"c4": {"caption", "mermaid"}` with a Mermaid `C4Container`. Leave it out when the area is internal to one container.
+- **diagrams:** if the area spans containers (a client, an API, a worker, a database, a queue), add `"c4spec"`: a
+  spec for `visuals-for-understanding`'s `scripts/c4_map.py` (its docstring shows the format) plus a `"caption"`. Never
+  use Mermaid's C4, whose layout overlaps labels. Leave it out when the area is internal to one container.
 
 ## Rules
 
 - **Paths and symbols:** every path must be in the diff, and every symbol must appear verbatim in that file at head.
   Check with grep. Prefer `def`/`class` lines or a constant's assignment line as symbols.
-- **Mermaid:** valid Mermaid 11 (flowchart, sequenceDiagram, stateDiagram-v2, erDiagram, C4Container), at most 12
+- **Mermaid:** valid Mermaid 11 (flowchart, sequenceDiagram, stateDiagram-v2, erDiagram), at most 12
   nodes.
   - Every node is a real module, function, route, table or actor; label nodes in plain words.
   - No styling directives.
   - Quote labels that contain punctuation, and keep parentheses out of unquoted labels.
-  - Keep C4 descriptions under 30 characters so they fit their boxes.
+  - C4 specs: put callers on row 0, containers on row 1, stores on row 2, so arrows run straight. Keep a label between
+    two columns to about 11 characters; `c4_map.py` warns when one is too long.
 - **Wording:** plain, specific English. No "this function...", no restating code, no filler, no marketing.
   - Say what could go wrong where it matters.
   - Never invent behaviour: if unsure, read more or leave it out.

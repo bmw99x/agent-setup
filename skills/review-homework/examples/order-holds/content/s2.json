@@ -1,13 +1,121 @@
-{"n": 2, "title": "Routes and the expiry sweep", "summary": "Two routes let staff hold and release an order. A sweep releases holds that outlive their expiry, in batches.",
- "picture": {"caption": "Where each part is called from.", "mermaid": "flowchart LR\n  Staff[\"Support tool\"] -->|\"POST holds\"| Put[put_on_hold]\n  Staff -->|\"DELETE hold\"| Rel[release]\n  Put --> Place[place_hold]\n  Rel --> Release[release_hold]\n  Sweep[\"Scheduled sweep\"] --> Expired[release_expired]\n  Place --> T[(order_holds)]\n  Release --> T\n  Expired --> T"},
- "c4": {"caption": "Containers involved: the support tool calls the API; a scheduler runs the sweep.", "mermaid": "C4Container\n  title Holding an order\n  Person(staff, \"Support agent\")\n  System_Ext(tool, \"Support tool\", \"Browser app\")\n  Container_Boundary(acme, \"Acme Orders\") {\n    Container(api, \"Orders API\", \"FastAPI\", \"Holds and releases\")\n    Container(sweep, \"Expiry sweep\", \"Scheduled job\", \"Releases expired holds\")\n  }\n  ContainerDb(db, \"Postgres\", \"orders, order_holds\")\n  Rel(staff, tool, \"Uses\")\n  Rel(tool, api, \"POST and DELETE holds\")\n  Rel(api, db, \"Insert, release\")\n  Rel(sweep, db, \"Release in batches\")"},
+{
+ "n": 2,
+ "title": "Routes and the expiry sweep",
+ "summary": "Two routes let staff hold and release an order. A sweep releases holds that outlive their expiry, in batches.",
+ "picture": {
+  "caption": "Where each part is called from.",
+  "mermaid": "flowchart LR\n  Staff[\"Support tool\"] -->|\"POST holds\"| Put[put_on_hold]\n  Staff -->|\"DELETE hold\"| Rel[release]\n  Put --> Place[place_hold]\n  Rel --> Release[release_hold]\n  Sweep[\"Scheduled sweep\"] --> Expired[release_expired]\n  Place --> T[(order_holds)]\n  Release --> T\n  Expired --> T"
+ },
  "steps": [
-  {"title": "Holding an order over HTTP", "text": "POST /orders/{id}/holds takes a reason and answers 201. A second open hold is 409 and an unknown reason 422, so the support tool can show a plain message for each.", "path": "orders/api.py", "symbol": "async def put_on_hold("},
-  {"title": "Releasing over HTTP", "text": "DELETE /orders/{id}/holds/{hold_id} answers 204 even when the hold was already released, matching release_hold's no-op.", "path": "orders/api.py", "symbol": "async def release("},
-  {"title": "The expiry sweep", "text": "release_expired releases holds past their expiry 500 at a time until none are left. Batches keep each transaction short, so the sweep never blocks clerks placing holds for long.", "path": "orders/holds.py", "symbol": "def release_expired("}
+  {
+   "title": "Holding an order over HTTP",
+   "text": "POST /orders/{id}/holds takes a reason and answers 201. A second open hold is 409 and an unknown reason 422, so the support tool can show a plain message for each.",
+   "path": "orders/api.py",
+   "symbol": "async def put_on_hold("
+  },
+  {
+   "title": "Releasing over HTTP",
+   "text": "DELETE /orders/{id}/holds/{hold_id} answers 204 even when the hold was already released, matching release_hold's no-op.",
+   "path": "orders/api.py",
+   "symbol": "async def release("
+  },
+  {
+   "title": "The expiry sweep",
+   "text": "release_expired releases holds past their expiry 500 at a time until none are left. Batches keep each transaction short, so the sweep never blocks clerks placing holds for long.",
+   "path": "orders/holds.py",
+   "symbol": "def release_expired("
+  }
  ],
  "checks": [
-  {"title": "Release does not check the order", "check": "release takes order_id and hold_id but nothing ties them together yet; a mismatched pair would release another order's hold.", "path": "orders/api.py", "symbol": "async def release("},
-  {"title": "Sweep loop ends only when empty", "check": "If release_many ever returns 0 for a non-empty batch, the loop never ends. Worth a guard.", "path": "orders/holds.py", "symbol": "def release_expired("}
+  {
+   "title": "Release does not check the order",
+   "check": "release takes order_id and hold_id but nothing ties them together yet; a mismatched pair would release another order's hold.",
+   "path": "orders/api.py",
+   "symbol": "async def release("
+  },
+  {
+   "title": "Sweep loop ends only when empty",
+   "check": "If release_many ever returns 0 for a non-empty batch, the loop never ends. Worth a guard.",
+   "path": "orders/holds.py",
+   "symbol": "def release_expired("
+  }
  ],
- "tables": ["order_holds"], "supplementary": [], "skip": []}
+ "tables": [
+  "order_holds"
+ ],
+ "supplementary": [],
+ "skip": [],
+ "c4spec": {
+  "caption": "C4 container view: the support tool calls the API; a scheduler runs the sweep.",
+  "title": "Support holds an order through the API; a scheduled sweep releases it",
+  "boundary": "Acme Orders",
+  "nodes": [
+   {
+    "id": "agent",
+    "kind": "person",
+    "col": 0,
+    "row": 0,
+    "name": "Support agent",
+    "text": "Spots a risky order"
+   },
+   {
+    "id": "tool",
+    "kind": "external",
+    "col": 1,
+    "row": 0,
+    "name": "Support tool",
+    "tech": "Browser app"
+   },
+   {
+    "id": "api",
+    "kind": "container",
+    "col": 1,
+    "row": 1,
+    "name": "Orders API",
+    "tech": "FastAPI",
+    "text": "Holds and releases"
+   },
+   {
+    "id": "sweep",
+    "kind": "container",
+    "col": 2,
+    "row": 1,
+    "name": "Expiry sweep",
+    "tech": "Scheduled job",
+    "text": "Releases expired holds"
+   },
+   {
+    "id": "db",
+    "kind": "store",
+    "col": 1,
+    "row": 2,
+    "span": 2,
+    "name": "Postgres",
+    "tech": "orders, order_holds"
+   }
+  ],
+  "edges": [
+   {
+    "from": "agent",
+    "to": "tool",
+    "label": "uses"
+   },
+   {
+    "from": "tool",
+    "to": "api",
+    "label": "holds, releases",
+    "tech": "HTTPS"
+   },
+   {
+    "from": "api",
+    "to": "db",
+    "label": "insert, release"
+   },
+   {
+    "from": "sweep",
+    "to": "db",
+    "label": "release in batches"
+   }
+  ]
+ }
+}

@@ -38,10 +38,13 @@ function fit(el) {
 }
 addEventListener("resize", () => document.querySelectorAll(".mm").forEach(fit));
 async function drawAll(root = document) {
+  for (const el of root.querySelectorAll(".mm[data-svg]")) { el.innerHTML = SVGS[+el.dataset.svg]; fit(el); }   // our own generated SVG
   for (const el of root.querySelectorAll(".mm[data-i]")) await draw(el, DIAGRAMS[+el.dataset.i]);
 }
 const DIAGRAMS = [];
-const figure = (d, fixed = false) => d ? `<figure><div class="scroll"><div class="mm${fixed ? " fixed" : ""}" data-i="${DIAGRAMS.push(d.mermaid) - 1}"></div></div>${d.caption ? `<figcaption>${esc(d.caption)}</figcaption>` : ""}</figure>` : "";
+// A figure holds Mermaid source (rendered here) or a ready SVG from the visuals scripts (domain_map.py, c4_map.py).
+const SVGS = [];
+const figure = (d, fixed = false) => d ? `<figure><div class="scroll"><div class="mm${fixed ? " fixed" : ""}" ${d.svg ? `data-svg="${SVGS.push(d.svg) - 1}"` : `data-i="${DIAGRAMS.push(d.mermaid) - 1}"`}></div></div>${d.caption ? `<figcaption>${esc(d.caption)}</figcaption>` : ""}</figure>` : "";
 const lineUrl = anchor => `${D.diffUrl}#${anchor}`;   // GitLab .../diffs, GitHub .../files
 const commitUrl = sha => D.commitUrl.replace("{sha}", sha);   // the commit inside the change, so comments land on it
 const blobUrl = (path, anchor) => `${D.blob}/${path}${anchor ? "#" + anchor : ""}`;
