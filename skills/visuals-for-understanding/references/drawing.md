@@ -29,7 +29,7 @@ concept where most relationships meet and the contexts in columns, so most arrow
 Library example: Member, Card and Fine (membership) on the left; Title, Copy and Branch (catalogue) on the right; Loan
 (core) and Reservation (lending) between them.
 
-**C4 context (container level).** Top row: what triggers the system and the external services. Middle: the system
+**C4 context (container level).** Drawn by `scripts/c4_map.py` from a spec (format in its docstring). Top row: what triggers the system and the external services. Middle: the system
 boundary as a dashed rounded rect holding its containers stacked in call order, joined by short vertical arrows. Right:
 the main store or downstream service. Bottom row: the stores read, arrows pointing into the boundary (double-headed
 for one that is also written). Route a call to an external service as an elbow in the gap between the boundary and

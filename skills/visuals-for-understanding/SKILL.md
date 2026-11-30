@@ -19,7 +19,7 @@ One page, tabs in this order:
 | Tab | What it answers | Built with |
 |---|---|---|
 | Domain map | The domain's concepts in its own words, how they relate, and a glossary | `scripts/domain_map.py` |
-| C4 context | What runs where, what it talks to, which stores it reads/writes | hand-drawn SVG (`references/drawing.md`) |
+| C4 context | What runs where, what it talks to, which stores it reads/writes | `scripts/c4_map.py` |
 | Sequence | Call order per command or entry point, and where the commit point is | hand-drawn SVG |
 | Data flow | Which source feeds which processing step, which step writes which table | hand-drawn SVG |
 | Dependencies | Callers, callees, ripple of any symbol, which entry points reach it | `scripts/callgraph.py` → explorer |
