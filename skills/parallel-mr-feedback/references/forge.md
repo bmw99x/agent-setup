@@ -6,13 +6,15 @@ Detect the forge from `git remote get-url origin`. `glab api` has no filter flag
 ## Unresolved threads to a file
 
 Output format, one line per thread: `[thread-id] path:line :: text` (first note, newlines collapsed).
-Thread-less (general) comments get `-` for path:line.
+Thread-less (general) comments get `-` for path:line. General MR comments are not resolvable, so the filter also takes
+every non-system `individual_note`; skipping them drops sweeping asks ("trim the test suite"). Do those last.
 
 GitLab:
 
 ```bash
 glab api --paginate "projects/:id/merge_requests/<iid>/discussions?per_page=100" | jq -r '
-  .[] | select(.notes[0].resolvable == true and (.notes | map(select(.resolvable and (.resolved|not))) | length > 0))
+  .[] | select((.notes[0].resolvable == true and (.notes | map(select(.resolvable and (.resolved|not))) | length > 0))
+      or (.individual_note == true and (.notes[0].system | not)))
   | "[\(.id)] \(.notes[0].position.new_path // "-"):\(.notes[0].position.new_line // "-") :: \(.notes[0].body | gsub("\n"; " "))"
 ' > "$SCRATCH/threads.txt"
 ```

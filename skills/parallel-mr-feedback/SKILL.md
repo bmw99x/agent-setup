@@ -70,7 +70,9 @@ Write the shared rules file from `references/agent-rules.md` to scratch, filled 
 One agent per group, same wave in a single message so they run concurrently, `model` set per
 step 3. Each brief contains: worktree path and branch, the thread lines for that group (copied
 from `threads.txt`), the files it owns, the goal in a sentence per thread, and the path to the
-rules file. Require a report with one entry per thread id. Do not paste the diff or code; agents
+rules file. When two groups touch one line (a rename's call site inside another group's function),
+the brief names that line's single owner and tells the other group it may move the line but not
+change it. Require a report with one entry per thread id. Do not paste the diff or code; agents
 read the worktree.
 
 ## 6. Integrate
@@ -80,6 +82,8 @@ In wave and dependency order, for each finished branch:
 1. Read its report. Every thread id needs an entry; missing ids go back to the agent.
 2. `git rebase <mr-branch>` the agent branch, resolve conflicts, run the full suite.
 3. Green: fast-forward the MR branch. Red: fix it, or send it back. Never merge red.
+4. The rebase rewrote the agent's SHAs: remap each one its report gives by commit subject
+   (`git log --format='%h %s'`) before step 9 cites it.
 
 Start the next wave's worktrees only after the previous wave is merged.
 
