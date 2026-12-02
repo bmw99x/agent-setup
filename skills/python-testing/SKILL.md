@@ -5,6 +5,10 @@ description: Load when writing or changing Python/pytest tests — covers docstr
 
 # Python/pytest Conventions
 
+## Which tests to write
+
+Favour, in order: (1) full E2E tests with nothing mocked; (2) integration tests across data and API boundaries, where schemas drift; (3) golden tests on real data, which pin edge cases. A unit test is bloat when the code is a rename, a move or a docstring, or when a frontier model gets the implementation right first time; write one only when it guards a contract the higher layers cannot reach. Never add a mock-heavy unit test to cover a refactor.
+
 ## No separator comments
 
 Avoid `# ---` or `# ===` banner separators to divide test sections. They add visual noise without semantic value. If a test file needs structure, use module-level docstrings, class grouping, or GIVEN/WHEN/THEN docstrings to communicate intent.
