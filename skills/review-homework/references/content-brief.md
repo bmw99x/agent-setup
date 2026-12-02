@@ -34,7 +34,11 @@ never run commands that change state.
 
 - **steps:** 4 to 7, in the order to read the code. A step diagram is optional and belongs only where a picture beats
   words, two or three per piece.
-- **checks:** 3 to 6 things worth a close look: risks, invariants, subtle behaviour.
+- **checks:** 3 to 6 caveats and edge cases a reviewer must understand to own this code: what breaks, when, and why
+  it was built this way. Each one teaches something. A statement an agent or a test could verify ("X is deleted in the
+  same transaction", "the index exists") is not a check: fold it into a step, or drop it.
+  - ❌ "Batches commit in one transaction: confirm `import_orders` wraps the loop."
+  - ✅ "A retried import must not double rows: why deleting the failed attempt's rows first makes a crash at batch 3 safe."
 - **supplementary:** 0 to 4 docs or decision records.
 - **diagrams:** if the area spans containers (a client, an API, a worker, a database, a queue), add `"c4spec"`: a
   spec for `visuals-for-understanding`'s `scripts/c4_map.py` (its docstring shows the format) plus a `"caption"`. Never

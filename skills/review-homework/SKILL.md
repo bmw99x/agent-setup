@@ -11,7 +11,8 @@ few pieces. The guide is a set of linked pages, not one page.
 Pages:
 - **Home:** the intent, before and after, a domain map, a glossary and a map of the pieces.
 - **One page per area:** a walkthrough in reading order, the area's own diagrams, the evidence behind its decisions,
-  and a few points worth a close look, each opening its line in the diff for comment.
+  and a few caveats worth a close look (edge cases to understand, not facts to verify), each opening its line in the
+  diff for comment.
 - **Tables:** a reference to the tables, if storage changed.
 - **Hands-on:** a page for the preview environment, with an API explorer.
 
