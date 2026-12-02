@@ -24,7 +24,8 @@ never run commands that change state.
   ],
   "checks": [
     {"title": "4-8 words", "check": "At most 25 words: what to verify and why it matters.",
-     "path": "...", "symbol": "...", "commit": "short sha, only if one commit clearly made it"}
+     "path": "...", "symbol": "...", "commit": "short sha, only if one commit clearly made it",
+     "caveat": [["Short heading", "Two or three sentences."]]}   // optional, rare: headed paragraphs under the point
   ],
   "tables": ["storage tables this area reads or writes"],
   "supplementary": [{"title": "...", "path": "repo-relative .md", "anchor": "heading slug", "why": "at most 15 words"}],

@@ -62,8 +62,11 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
      - Draw the map with `visuals-for-understanding`'s `scripts/domain_map.py`: the business's own words (ubiquitous
        language), grouped by bounded context around one core concept, joined by verb-labelled relationships.
      - Give every box `"link": "#g-<id>"`, and give the glossary an entry with the same id, so each term opens its
-       definition.
+       definition. Every glossary id is unique: two entries never share one, even when both relate to one map box.
      - Disambiguate words with two meanings.
+     - Give each entry the names prose uses for it (data-schema.md, the optional fourth item). guide.js then links every
+       glossary term on every page to its entry, and scrolls to it below the sticky nav; nothing in the content files
+       needs marking up.
 5. **Fill the anchors.** Run `python3 scripts/anchors.py <repo> <base> <head> content/s<n>.json --forge gitlab|github`
    on each piece file. Anchors must come from the forge's diff_refs.
 6. **Assemble the site.** Write a `config.json` (format in the docstring of `scripts/assemble.py`) from what step 1
@@ -100,6 +103,10 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
      - diagram text under 10px;
      - empty areas;
      - garbled characters.
+   - Run `NODE_PATH=$(npm root -g) node scripts/check_terms.mjs http://127.0.0.1:8765`. On every page it counts the
+     glossary links and follows the first (and a domain map box on the home page), failing on a page without one or a
+     jump that leaves its entry off screen or under the nav. Read a busy paragraph in a screenshot too: a term linked
+     where the word means something else needs its entry's names narrowed.
    - Then look at the screenshots yourself: the first screen of the home page, one piece's top, each chart and C4
      diagram, the tables page, and the nav with a piece marked read.
    - Fix what you see and rerun until clean. Clipped text, labels overflowing boxes, illegible charts and crowded
@@ -115,4 +122,13 @@ Narrate each step in one line. Work in a scratch directory: `<scratch>/homework/
 
 The guide pins the head it was built from. Before re-sharing, or when the user says the change moved, rerun step 9.
 If the change is stale, rebuild the anchors and data (steps 5 to 10): line anchors shift with every commit.
+
+A guide published from an older template has no glossary links, and its links to `#g-<id>` do not scroll: the
+glossary is rendered after load, so the browser's jump finds nothing. To upgrade one in place:
+1. Read the artifact's live page (`Artifact` read with no path), then fetch its files into a scratch site.
+2. If its `guide.js` is the stock template, copy the template's `guide.js` and `guide.css`. If it was customised, run
+   `python3 scripts/add_glossary_links.py <site>`, which patches the glossary block into its own script and CSS.
+3. Make the glossary ids unique and add each entry's names to `data.json`.
+4. Serve it, run `check_terms.mjs` and `dogfood.mjs`, then republish the page (the published copy minus the host's
+   wrapper, everything between `<body>` and `</body>`) with `data.json`, `guide.js` and `guide.css` in `files`.
 

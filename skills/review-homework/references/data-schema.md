@@ -26,7 +26,12 @@ or a content agent's piece file. Nothing about the change is typed into the HTML
     "how": [["One area per piece", "..."], ["Short on time? Start with the points", "..."], ["Comments go to the forge", "..."]]
   },
   "domainSvg": "<svg ...> from visuals-for-understanding/scripts/domain_map.py, boxes linked to #g-<id>",
-  "glossary": [["order", "Order", "Plain definition, one or two sentences."]],   // id matches a domain map box where there is one
+  "glossary": [["order", "Order", "Plain definition, one or two sentences."],   // id matches a domain map box where there is one
+               ["hold", "Order hold", "...", ["order hold", "hold"]]],          // optional 4th: the names that link here
+  // Every id is unique (it is the entry's anchor, #g-<id>). guide.js links each entry's names wherever prose mentions
+  // them, the first time per paragraph, longest name first, plurals included (policy -> policies). Without a 4th item
+  // the term itself is the name, minus a trailing "(...)". List names for a term readers write several ways, and leave
+  // out a bare word that is also an everyday verb when that would mislink (prefer "revision plan" to "plan").
   "pieces": [ /* piece files from content agents, plus line, anchor (anchors.py), effort 1-4, c4, evidence */ ],
   "checkCount": 0,
   "handson": {"title": "...", "intro": "...", "effort": 3, "tries": [{"title", "text", "url", "urlText"}],

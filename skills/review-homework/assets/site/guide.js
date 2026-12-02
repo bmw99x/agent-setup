@@ -45,6 +45,64 @@ const DIAGRAMS = [];
 // A figure holds Mermaid source (rendered here) or a ready SVG from the visuals scripts (domain_map.py, c4_map.py).
 const SVGS = [];
 const figure = (d, fixed = false) => d ? `<figure><div class="scroll"><div class="mm${fixed ? " fixed" : ""}" ${d.svg ? `data-svg="${SVGS.push(d.svg) - 1}"` : `data-i="${DIAGRAMS.push(d.mermaid) - 1}"`}></div></div>${d.caption ? `<figcaption>${esc(d.caption)}</figcaption>` : ""}</figure>` : "";
+// Glossary links. Every glossary term, and the names in its entry's optional fourth item, links to its entry on the
+// home page the first time it appears in a paragraph (longest name first, plurals included). Links are added to the
+// rendered text, so static page prose is covered too; headings, links, code and diagrams are left alone.
+const TERM_SKIP = "a, h1, h2, h3, h4, code, pre, .mono, .where, svg, .mm, button, label, textarea, select, dt, .kicker, nav";
+let TERMS = null;
+function glossaryTerms() {
+  if (TERMS) return TERMS;
+  const byName = new Map();
+  for (const [id, term, , names] of D.glossary || []) for (const name of names || [term.replace(/\s*\(.*\)\s*$/, "")]) {
+    const n = name.toLowerCase().replace(/\s+/g, " ");
+    byName.set(n, id);
+    if (/[^aeiou]y$/.test(n)) byName.set(n.slice(0, -1) + "ies", id);   // policy -> policies
+  }
+  const alternatives = [...byName.keys()].sort((a, b) => b.length - a.length)
+    .map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+"));
+  TERMS = {pattern: new RegExp(`\\b(${alternatives.join("|")})(?:e?s)?\\b`, "gi"), byName};
+  return TERMS;
+}
+const glossaryHref = id => `${PAGE === "overview" ? "" : "index.html"}#g-${id}`;
+function linkTermsIn(root) {
+  if (!root || !D.glossary?.length) return;
+  const {pattern, byName} = glossaryTerms();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+    {acceptNode: n => n.parentElement.closest(TERM_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  const linked = new Map();   // block -> glossary ids already linked in it
+  for (const node of nodes) {
+    const block = node.parentElement.closest("p, li, dd, figcaption, td") || root;
+    if (!linked.has(block)) linked.set(block, new Set([block.dataset.term]));   // a definition never links to itself
+    const seen = linked.get(block), text = node.nodeValue;
+    let out = null, last = 0;
+    for (const m of text.matchAll(pattern)) {
+      const id = byName.get(m[1].toLowerCase().replace(/\s+/g, " "));
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      out ??= document.createDocumentFragment();
+      const a = Object.assign(document.createElement("a"), {className: "term", href: glossaryHref(id), textContent: m[0]});
+      out.append(text.slice(last, m.index), a);
+      last = m.index + m[0].length;
+    }
+    if (out) { out.append(text.slice(last)); node.replaceWith(out); }
+  }
+}
+// Scroll to a glossary entry ourselves: the glossary is rendered after load, so the browser's own jump to #g-<id>
+// finds nothing, and the sticky nav would cover it anyway (scroll-margin-top in guide.css).
+function showGlossaryEntry(hash, smooth = false) {
+  const el = hash?.startsWith("#g-") && document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!el) return false;
+  el.scrollIntoView({behavior: smooth ? "smooth" : "auto", block: "start"});
+  el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
+  return true;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#g-"]');
+  if (a && showGlossaryEntry(a.getAttribute("href"), true)) { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); }
+});
+// A caveat: headed paragraphs under a step or a point, for the reasoning a short text cannot hold.
+const caveat = sections => sections ? `<div class="caveat mute small"><p><b>Caveat</b></p>${sections.map(([h, t]) => `<p><b>${esc(h)}.</b> ${esc(t)}</p>`).join("")}</div>` : "";
 const lineUrl = anchor => `${D.diffUrl}#${anchor}`;   // GitLab .../diffs, GitHub .../files
 const commitUrl = sha => D.commitUrl.replace("{sha}", sha);   // the commit inside the change, so comments land on it
 const blobUrl = (path, anchor) => `${D.blob}/${path}${anchor ? "#" + anchor : ""}`;
@@ -79,14 +137,14 @@ function piece() {
     ${s.c4 ? `<section class="gut"><div class="wide"><h2>Where it sits</h2><p class="mute small">C4 container view: the systems and containers this area touches.</p>${figure(s.c4)}</div></section>` : ""}
     <section class="gut"><div class="col">
       <h2>Walkthrough</h2>
-      <ol class="steps">${s.steps.map(st => `<li><h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>
+      <ol class="steps">${s.steps.map(st => `<li><h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>${caveat(st.caveat)}
         <a class="where" href="${esc(lineUrl(st.anchor))}" target="_blank" rel="noopener">${esc(st.path)}:${st.line}</a>${figure(st.diagram)}</li>`).join("")}</ol>
       ${s.evidence.length ? `<h2>Why it was built this way</h2>${s.evidence.map(evidence).join("")}` : ""}
       <h2>Worth a close look</h2>
       <p class="mute small">Each title opens that line in the MR, so a comment lands where it normally would. Tick any you have looked at, if it helps.</p>
       <div class="checks">${s.checks.map(c => { const key = `${c.path}:${c.line}`, seen = state.seen.includes(key);
         return `<div class="check ${seen ? "seen" : ""}"><input type="checkbox" aria-label="Checked" data-seen="${esc(key)}" ${seen ? "checked" : ""}>
-        <div><a class="t" href="${esc(lineUrl(c.anchor))}" target="_blank" rel="noopener">${esc(c.title)}</a><p>${esc(c.check)}</p>
+        <div><a class="t" href="${esc(lineUrl(c.anchor))}" target="_blank" rel="noopener">${esc(c.title)}</a><p>${esc(c.check)}</p>${caveat(c.caveat)}
         <span class="meta">${esc(c.path)}:${c.line}${c.commit ? ` · <a href="${esc(commitUrl(c.commit))}" target="_blank" rel="noopener">${esc(c.commit.slice(0, 8))}</a>` : ""}</span></div></div>`; }).join("")}</div>
       ${s.tables.length ? `<h2>Tables</h2><div class="chips">${s.tables.map(t => `<a class="chip" href="tables.html#${slug(t)}">${esc(t)}</a>`).join("")}</div>` : ""}
       ${s.supplementary.length ? `<h2>Further reading</h2><ul class="reading">${s.supplementary.map(r => `<li><a href="${esc(blobUrl(r.path, r.anchor))}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="mute">${esc(r.why)}</span></li>`).join("")}</ul>` : ""}
@@ -130,7 +188,7 @@ function evidence(e) {
 function domainMap() {
   const host = $("#domainmap"), list = $("#glossary");
   if (list && D.glossary) list.innerHTML = D.glossary.map(([id, term, text]) =>
-    `<dt id="g-${esc(id)}">${esc(term)}${D.domainSvg && D.domainSvg.includes(`data-id="${id}"`) ? ` <a class="up" href="#domainmap-top">in the map</a>` : ""}</dt><dd>${esc(text)}</dd>`).join("");
+    `<dt id="g-${esc(id)}">${esc(term)}${D.domainSvg && D.domainSvg.includes(`data-id="${id}"`) ? ` <a class="up" href="#domainmap-top">in the map</a>` : ""}</dt><dd data-term="${esc(id)}">${esc(text)}</dd>`).join("");
   if (!host || !D.domainSvg) return;
   host.innerHTML = D.domainSvg;   // generated by our own script from the spec, not user input
   fit(host);
@@ -172,6 +230,7 @@ function tables() {
       </tbody></table>` : `<p class="mute">None beyond the primary key.${name === "revision_locations" ? " Each revision's partition carries its own indexes, created when it is built." : ""}</p>`}</div></details>
       <details class="acc"><summary>Relationships (${rels.length})</summary><div><ul>${rels.map(e => `<li><a href="#${slug(e[0] === name ? e[1] : e[0])}" class="mono">${esc(e[0] === name ? e[1] : e[0])}</a> on <span class="mono">${esc(e[2])}</span>${e[3] === "logical" ? ' <span class="tag">in code</span>' : ""}</li>`).join("")}</ul></div></details>
       <p style="margin-top:16px"><a href="${esc(lineUrl(t.anchor))}" target="_blank" rel="noopener">Open its create_table in the MR</a> <span class="mute small">· walkthrough: <a href="s${t.piece}.html">piece ${t.piece}</a></span></p>`;
+    linkTermsIn($("#tview"));
     await drawAll($("#tview"));
     window.scrollTo({top: 0});
   };
@@ -283,8 +342,12 @@ async function start() {
     if (D.openapi) handson();   // a change with no API of its own has a hands-on page without the explorer
   }
   if (PAGE === "tables") { tables(); return; }
+  linkTermsIn($("main") || document.body);
+  showGlossaryEntry(location.hash);
   document.querySelectorAll(".mm[data-src]").forEach(el => { el.dataset.i = DIAGRAMS.push(D.diagrams[el.dataset.src]) - 1; });
   await drawAll();
+  await document.fonts?.ready;
+  showGlossaryEntry(location.hash);   // again, once diagrams and fonts have settled the layout above it
 }
 start();
 }

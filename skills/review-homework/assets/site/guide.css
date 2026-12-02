@@ -203,3 +203,13 @@ pre.out{background:var(--code);border:1px solid var(--rule);border-radius:6px;pa
 
 /* C4 views drawn by c4_map.py share the domain map's tokens and font */
 .mm svg .c4-node text,.mm svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+
+/* Glossary links: a term in prose reads as text with a dotted underline, so a paragraph full of them stays calm; the
+   entry it opens clears the sticky nav and flashes once so the eye finds it */
+a.term{color:inherit;text-decoration:underline dotted var(--brick);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a.term:hover,a.term:focus-visible{color:var(--brick);text-decoration-style:solid}
+[id^="g-"],#domainmap-top{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
+dt.hit{animation:hit 1.6s ease-out}
+dt.hit+dd{animation:hit 1.6s ease-out}
+@keyframes hit{from{background:var(--soft);box-shadow:0 0 0 6px var(--soft)}to{background:transparent;box-shadow:0 0 0 6px transparent}}
+@media (prefers-reduced-motion:reduce){dt.hit,dt.hit+dd{animation:none;background:var(--soft)}}
