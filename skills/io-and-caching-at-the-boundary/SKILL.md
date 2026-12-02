@@ -37,6 +37,31 @@ def run_import(path: Path) -> None:        # entry point
     repository.save(orders)
 ```
 
+## No must-run setup
+
+A function must not depend on another having run first to fill hidden state (a ContextVar, a module or class-level cache, a `prepare()` that later code reads back). Forget the setup call and nothing fails: the reader silently takes a default. Make the setup return a value and pass it to whatever needs it; the type checker then catches a missing argument.
+
+```python
+# ❌ prepare_search must run first, or search_matches silently matches the whole vector
+TERM_SEARCH: ContextVar[TermSearch | None] = ContextVar("term_search", default=None)
+
+async def prepare_search(session, text) -> None:
+    TERM_SEARCH.set(await read_term_matches(session, text))
+
+def search_matches(vector, text):
+    term_search = TERM_SEARCH.get()          # None if nobody prepared it
+    ...
+
+# ✅ the boundary reads once and passes the value down
+async def prepare_search(session, text) -> TermSearch | None:
+    return await read_term_matches(session, text)
+
+def search_matches(vector, text, term_search: TermSearch | None): ...
+
+term_search = await prepare_search(session, text)      # route / dependency
+rows = search_matches(vector, text, term_search)
+```
+
 ## Pragmatism
 
 - Streaming or very large data where loading everything up front is infeasible: keep I/O in a small iterator/generator at the edge and feed the pure core chunks.
@@ -53,5 +78,6 @@ Where a service fronts an external system, shaping it as commands and queries pa
 - [ ] No in-function cache checks, module-level dict caches, or `global` memo state; caching is a decorator/wrapper at a higher level.
 - [ ] Every function passes the one-sentence test without "and".
 - [ ] Core functions are unit-testable with plain values and no mocks.
+- [ ] No function reads state another call must have set first (ContextVar, class/module cache, `prepare_*` with no return value); the value is returned and passed.
 - [ ] Clients/sessions arrive as parameters or injected dependencies, not constructed deep inside.
 - [ ] For each finding, name where the I/O should move to (the outermost caller that can own it).
