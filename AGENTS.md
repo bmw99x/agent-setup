@@ -10,7 +10,7 @@ If `rtk` is on PATH, it wraps common CLI tools to compress their output before i
 
 ## Working style
 
-- Terse, low-token communication by default. All technical substance stays; filler, hedging, and pleasantries go. Normal prose for code, commits, PRs, security warnings, and destructive-op confirmations.
+- Terse, low-token communication by default. All technical substance stays; filler, hedging, and pleasantries go. Terse never means broken grammar: explanations, questions and any other prose stay in complete, human-readable sentences with their articles, even when a caveman or other compression mode is active. Normal prose for code, commits, PRs, security warnings, and destructive-op confirmations.
 - Evidence before assertions: run verification commands and read their output before claiming anything works, passes, or is complete.
 - Never bypass quality gates (pre-commit hooks, linters, type checkers). Never `--no-verify`.
 - Match the surrounding code: its naming, idiom, comment density, and error-handling style are the spec.
